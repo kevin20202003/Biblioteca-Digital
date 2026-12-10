@@ -1,6 +1,6 @@
 # Sistema de Gestión de Biblioteca Digital — Microservicios
 
-Arquitectura: **Cliente → NGINX (API Gateway, 8080) → 3 microservicios Spring Boot → Redis (caché compartida, 6379)**.
+Arquitectura: **Cliente → NGINX (API Gateway, 8080) → 3 microservicios Spring Boot → Redis (caché compartida, 6379) + PostgreSQL (5433 en el host)**.
 Los tres servicios son independientes y no se llaman entre sí.
 
 | Servicio | Puerto | Endpoints | TTL caché |
@@ -9,8 +9,10 @@ Los tres servicios son independientes y no se llaman entre sí.
 | svc-prestamos | 8092 | `POST /prestamos` · `GET /prestamos/{id}` · `PUT /prestamos/{id}/devolver` · `GET /prestamos/health` | 60 s |
 | svc-miembros | 8093 | `GET /miembros/{id}` · `POST /miembros` · `GET /miembros/health` | 120 s |
 
-La "base de datos" es un mapa en memoria con una latencia simulada de ~80 ms. Los GET con caché
-responden con el campo `fuente`: `BASE DE DATOS` la primera vez y `CACHE Redis` mientras dure el TTL.
+Cada servicio tiene su propia base de datos en PostgreSQL (`db_catalogo`, `db_prestamos`, `db_miembros`),
+creadas por `postgres/init.sql` (patrón *Database per Service*). Los GET con caché siguen el patrón **Cache-Aside**:
+consultan Redis; si no está, leen de PostgreSQL y guardan el resultado con TTL. La respuesta indica la `fuente`:
+`BASE DE DATOS` la primera vez y `CACHE Redis` mientras dure el TTL.
 
 ## Levantar todo
 
@@ -48,8 +50,17 @@ curl -X POST http://localhost:8080/miembros -H "Content-Type: application/json" 
 
 > En Windows usa `curl.exe` en PowerShell (o ejecuta los comandos desde CMD / Git Bash).
 
+## Ver los datos en PostgreSQL
+
+```bash
+docker exec -it postgres psql -U postgres -d db_catalogo -c "SELECT * FROM libros;"
+docker exec -it postgres psql -U postgres -d db_prestamos -c "SELECT * FROM prestamos;"
+docker exec -it postgres psql -U postgres -d db_miembros -c "SELECT * FROM miembros;"
+```
+
 ## Apagar
 
 ```bash
-docker compose down
+docker compose down        # conserva los datos
+docker compose down -v     # borra también el volumen de PostgreSQL
 ```

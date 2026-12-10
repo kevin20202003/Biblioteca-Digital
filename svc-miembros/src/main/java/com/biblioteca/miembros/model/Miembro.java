@@ -1,10 +1,17 @@
 package com.biblioteca.miembros.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.io.Serializable;
 
+@Entity
+@Table(name = "miembros")
 public class Miembro implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    @Id
     private String id;
     private String nombre;
     private String email;
