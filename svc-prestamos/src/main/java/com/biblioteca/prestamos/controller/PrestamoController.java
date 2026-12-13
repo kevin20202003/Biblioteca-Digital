@@ -1,7 +1,10 @@
 package com.biblioteca.prestamos.controller;
 
+import com.biblioteca.prestamos.dto.PrestamoRequest;
 import com.biblioteca.prestamos.model.Prestamo;
 import com.biblioteca.prestamos.service.PrestamoService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,18 +15,12 @@ import java.util.Map;
 @RequestMapping("/prestamos")
 public class PrestamoController {
 
-    private final PrestamoService service;
-
-    public PrestamoController(PrestamoService service) {
-        this.service = service;
-    }
+    @Autowired
+    private PrestamoService prestamoService;
 
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody Prestamo prestamo) {
-        if (prestamo.getIsbn() == null || prestamo.getMiembroId() == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "isbn y miembroId son obligatorios"));
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(prestamo));
+    public ResponseEntity<Prestamo> crear(@Valid @RequestBody PrestamoRequest dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(prestamoService.crear(dto));
     }
 
     @GetMapping("/health")
@@ -33,21 +30,19 @@ public class PrestamoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> obtener(@PathVariable String id) {
-        Map<String, Object> r = service.buscarPorId(id);
+        Map<String, Object> r = prestamoService.buscarPorId(id);
         if (r == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "Prestamo no encontrado", "id", id));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Prestamo no encontrado"));
         }
         return ResponseEntity.ok(r);
     }
 
     @PutMapping("/{id}/devolver")
     public ResponseEntity<?> devolver(@PathVariable String id) {
-        Prestamo p = service.devolver(id);
-        if (p == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "Prestamo no encontrado", "id", id));
+        Prestamo prestamo = prestamoService.devolver(id);
+        if (prestamo == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Prestamo no encontrado"));
         }
-        return ResponseEntity.ok(p);
+        return ResponseEntity.ok(prestamo);
     }
 }

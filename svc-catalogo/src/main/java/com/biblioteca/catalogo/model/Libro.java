@@ -3,14 +3,14 @@ package com.biblioteca.catalogo.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Data;
 
 import java.io.Serializable;
 
+@Data
 @Entity
 @Table(name = "libros")
 public class Libro implements Serializable {
-    private static final long serialVersionUID = 1L;
-
     @Id
     private String isbn;
     private String titulo;
@@ -20,35 +20,4 @@ public class Libro implements Serializable {
     private Boolean disponible;
     private Integer copiasTotales;
     private Integer copiasDisponibles;
-
-    public Libro() {}
-
-    public Libro(String isbn, String titulo, String autor, String genero, Integer anioPublicacion,
-                 Integer copiasTotales, Integer copiasDisponibles) {
-        this.isbn = isbn;
-        this.titulo = titulo;
-        this.autor = autor;
-        this.genero = genero;
-        this.anioPublicacion = anioPublicacion;
-        this.copiasTotales = copiasTotales;
-        this.copiasDisponibles = copiasDisponibles;
-        this.disponible = copiasDisponibles != null && copiasDisponibles > 0;
-    }
-
-    public String getIsbn() { return isbn; }
-    public void setIsbn(String isbn) { this.isbn = isbn; }
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
-    public String getAutor() { return autor; }
-    public void setAutor(String autor) { this.autor = autor; }
-    public String getGenero() { return genero; }
-    public void setGenero(String genero) { this.genero = genero; }
-    public Integer getAnioPublicacion() { return anioPublicacion; }
-    public void setAnioPublicacion(Integer anioPublicacion) { this.anioPublicacion = anioPublicacion; }
-    public Boolean getDisponible() { return disponible; }
-    public void setDisponible(Boolean disponible) { this.disponible = disponible; }
-    public Integer getCopiasTotales() { return copiasTotales; }
-    public void setCopiasTotales(Integer copiasTotales) { this.copiasTotales = copiasTotales; }
-    public Integer getCopiasDisponibles() { return copiasDisponibles; }
-    public void setCopiasDisponibles(Integer copiasDisponibles) { this.copiasDisponibles = copiasDisponibles; }
 }
